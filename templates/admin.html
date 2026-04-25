@@ -1,0 +1,26 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+</head>
+<body>
+    <h1>Admin Dashboard</h1>
+    <form method="post" action="/clear_logs">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Clear Logs</button>
+    </form>
+    <h2>Recent Training Logs</h2>
+    <pre style="background:#f4f4f4; border:1px solid #ccc; padding:10px; max-height:400px; overflow:auto;">{% for line in logs %}{{ line }}{% endfor %}</pre>
+    <a href="/">Back to Dashboard</a> | <a href="/logout">Logout</a>
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <ul>
+        {% for message in messages %}
+          <li>{{ message }}</li>
+        {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+</body>
+</html>

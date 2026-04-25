@@ -1,0 +1,38 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Training History</title>
+</head>
+<body>
+    <h1>Training History (This Session)</h1>
+    <a href="/">Back to Dashboard</a> | <a href="/logout">Logout</a>
+    <form method="post" action="/reset_session">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Reset Session (Clear History)</button>
+    </form>
+    {% if history and history|length > 0 %}
+    <ul>
+        {% for entry in history %}
+        <li>
+            <strong>Result:</strong> {{ entry.result }}<br>
+            <strong>Metrics:</strong> <pre>{{ entry.metrics }}</pre>
+            {% if entry.model_path %}<a href="/download_model?path={{ entry.model_path }}">Download Model</a>{% endif %}
+            {% if entry.report_path %} | <a href="/download_report?path={{ entry.report_path }}">Download Report</a>{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p>No training history in this session.</p>
+    {% endif %}
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <ul>
+        {% for message in messages %}
+          <li>{{ message }}</li>
+        {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+</body>
+</html>

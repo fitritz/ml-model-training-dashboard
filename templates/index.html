@@ -1,0 +1,100 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ML Model Training Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: var(--bg, #fff); color: var(--fg, #222); transition: background 0.3s, color 0.3s; }
+        .dataframe {border-collapse: collapse;}
+        .dataframe th, .dataframe td {border: 1px solid #ccc; padding: 4px;}
+        .navbar { margin-bottom: 20px; }
+        .navbar a, .navbar form { margin-right: 10px; display: inline-block; }
+        .dark { --bg: #181a1b; --fg: #eee; }
+        .btn { padding: 6px 12px; border: none; background: #007bff; color: #fff; border-radius: 4px; cursor: pointer; }
+        .btn:hover { background: #0056b3; }
+        .error { color: #b00; }
+        .success { color: #080; }
+    </style>
+    <script>
+    function toggleDarkMode() {
+        document.body.classList.toggle('dark');
+        localStorage.setItem('dark', document.body.classList.contains('dark'));
+    }
+    window.onload = function() {
+        if(localStorage.getItem('dark') === 'true') document.body.classList.add('dark');
+    };
+    </script>
+</head>
+<body>
+    <div class="navbar">
+        <a href="/admin">Admin Dashboard</a>
+        <a href="/history">History</a>
+        <form method="post" action="/reset_session" style="display:inline;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn" type="submit">Reset Session</button>
+        </form>
+        <a href="/logout">Logout</a>
+        <button class="btn" onclick="toggleDarkMode()" type="button">Toggle Dark Mode</button>
+    </div>
+    <h1>ML Model Training Dashboard</h1>
+    <form method="post" enctype="multipart/form-data">
+        {{ form.hidden_tag() }}
+        <label>Upload CSV Dataset:</label>
+        <input type="file" name="dataset" accept=".csv" required><br><br>
+        <label>Select Model:</label>
+        <select name="model_type" required>
+            <option value="LinearRegression">Linear Regression</option>
+            <option value="LogisticRegression">Logistic Regression</option>
+            <option value="DecisionTreeClassifier">Decision Tree Classifier</option>
+            <option value="DecisionTreeRegressor">Decision Tree Regressor</option>
+        </select><br><br>
+        <label>Test Size (0.1-0.5):</label>
+        <input type="number" name="test_size" min="0.1" max="0.5" step="0.05" value="0.2"><br><br>
+        <label>Email (optional, to receive report and plot):</label>
+        <input type="email" name="email"><br><br>
+        <label>Upload Test Dataset for Prediction (optional):</label>
+        <input type="file" name="test_data" accept=".csv"><br><br>
+        <button class="btn" type="submit">Train Model</button>
+    </form>
+    {% if preview %}
+    <h2>Dataset Preview</h2>
+    {{ preview|safe }}
+    {% endif %}
+    {% if result %}
+    <h2>Training Result</h2>
+    <pre>{{ result }}</pre>
+    {% endif %}
+    {% if metrics %}
+    <h2>Metrics</h2>
+    <pre>{{ metrics }}</pre>
+    {% endif %}
+    {% if plot_url %}
+    <h2>Visualization</h2>
+    <img src="{{ plot_url }}" alt="Result Plot" style="border:1px solid #ccc;max-width:400px;">
+    {% endif %}
+    {% if prediction %}
+    <h2>Test Data Predictions</h2>
+    <pre>{{ prediction }}</pre>
+    {% endif %}
+    {% if result %}
+    <br>
+    <a class="btn" href="/download_model">Download Trained Model (.pkl)</a>
+    <a class="btn" href="/download_report">Download Metrics Report (.txt)</a>
+    {% endif %}
+    <br><br>
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <ul>
+        {% for message in messages %}
+          <li class="{% if 'error' in message.lower() %}error{% elif 'success' in message.lower() %}success{% endif %}">{{ message }}</li>
+        {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+    <footer style="margin-top:40px; color:#888;">
+        <hr>
+        <p>Need help? See the <a href="https://scikit-learn.org/stable/">scikit-learn docs</a> or contact your admin.</p>
+        <p>ML Model Training Dashboard &copy; 2026</p>
+    </footer>
+</body>
+</html>
